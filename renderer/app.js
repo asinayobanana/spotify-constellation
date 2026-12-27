@@ -6,7 +6,7 @@ const artCanvas = $('art');
 const ag = artCanvas.getContext('2d');
 
 // ---------- 설정 ----------
-const defaults = { autoColor: true, accent: '#e8343f', glitch: 0, size: 1, offset: 0, react: true, autoLyrics: true, clientId: 'ed892c6f275e41879f50e4f5cb9c6b7f', fps: '144' };
+const defaults = { autoColor: true, accent: '#e8343f', glitch: 0, size: 1, offset: 0, react: true, clientId: 'ed892c6f275e41879f50e4f5cb9c6b7f', fps: '144' };
 const cfg = { ...defaults, ...JSON.parse(localStorage.getItem('cfg') || '{}') };
 const saveCfg = () => localStorage.setItem('cfg', JSON.stringify(cfg));
 
@@ -42,7 +42,6 @@ let accent = [232, 52, 63];
 let albumColor = accent;
 let view = 'auto';     // auto | art | lyrics
 let demoMode = true;
-let lyricsMissing = null; // 가사를 못 찾은 곡 id
 let level = 0;         // 0~1 현재 소리 크기
 let beat = 0;          // 박자 순간 값, 서서히 줄어듦
 let pulse = 0;         // 새 단어가 나올 때마다 앨범이 반응
@@ -119,11 +118,6 @@ async function setTrack(next) {
   $('artist').textContent = next?.artist || '스포티파이에서 곡을 틀어줘';
   if (!next) return;
   loadArt(next.art, next.id);
-  if (!next.id.startsWith('demo') && !localStorage.getItem('aligned:' + next.id)) {
-    const mine = await api.lyrics(next);
-    if (track?.id !== next.id) return;
-    if (mine.ok && mine.mine) localStorage.removeItem('lrc:' + next.id);
-  }
   const own = localStorage.getItem('lrc:' + next.id);
   if (own) { lines = parseLrc(own); notice(''); return; }
   if (next.id.startsWith('demo')) { lines = parseLrc(DEMO_LRC); return; }
@@ -131,11 +125,7 @@ async function setTrack(next) {
   const res = await api.lyrics(next);
   if (track?.id !== next.id || localStorage.getItem('lrc:' + next.id)) return; // 그새 곡이 바뀜
   lines = res.ok ? parseLrc(res.lrc) : [];
-  if (res.ok && !lines.length) {
-    lyricsMissing = next.id;
-    if (res.plain) localStorage.setItem('plain:' + next.id, res.plain);
-  }
-  notice(!res.ok ? '가사를 가져오지 못했어' : lines.length ? '' : '가사가 없는 곡이야 · 들으면서 만들게');
+  notice(!res.ok ? '가사를 가져오지 못했어' : lines.length ? '' : '가사가 없는 곡이야');
 }
 
 const ICON = { pause: 'M4 3h3v10H4zM9 3h3v10H9z', play: 'M4 3l9 5-9 5z' };
@@ -1311,11 +1301,7 @@ $('saveBtn').onclick = () => {
   if (!track) return notice('곡을 먼저 틀어줘');
   if (!parseLrc(text).length) {
     if (!plainLines().length) return notice('가사를 붙여넣어줘');
-    localStorage.setItem('plain:' + track.id, plainLines().join('\n'));
-    localStorage.removeItem('lrc:' + track.id);
-    lyricsMissing = track.id;
-    openEditor(false);
-    return notice('저장했어. 곡을 들으면서 시간을 자동으로 맞출게');
+    return notice('시간이 없는 가사야 · "노래에 맞춰 찍기"를 눌러줘');
   }
   saveLyrics(track.id, text);
   openEditor(false);
@@ -1328,7 +1314,7 @@ $('removeBtn').onclick = () => {
   setTrack(track);
 };
 
-for (const key of ['autoColor', 'accent', 'fps', 'glitch', 'size', 'offset', 'react', 'autoLyrics', 'clientId']) {
+for (const key of ['autoColor', 'accent', 'fps', 'glitch', 'size', 'offset', 'react', 'clientId']) {
   const el = $(key);
   const prop = el.type === 'checkbox' ? 'checked' : 'value';
   el[prop] = cfg[key];

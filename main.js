@@ -5,7 +5,6 @@ const { execFile } = require('child_process');
 const spotify = require('./spotify');
 const media = require('./media');
 const { fetchLyrics } = require('./lyrics');
-const whisper = require('./transcribe');
 
 // SHOT=폴더 : 창을 띄우지 않고 데모 화면을 찍는 검증 모드
 const SHOT = process.env.SHOT;
@@ -176,9 +175,8 @@ app.whenReady().then(() => {
   ipcMain.handle('control', async (e, action, value) => {
     try { return await media.control(action, value); } catch (err) { return { ok: false, message: err.message }; }
   });
-  // my-lyrics/<제목=다른 제목> - <가수>[@길이초].lrc|.txt : 공개 가사가 없을 때 쓴다.
-  // .lrc 는 시간까지 있는 것, .txt 는 사용자가 준 글 (앱이 들으면서 시간을 맞춘다)
-  function myLyrics(track, ext) {
+  // my-lyrics/<제목=다른 제목> - <가수>[@길이초].lrc : 공개 가사가 없을 때 쓰는, 시간이 들어 있는 가사
+  function myLyrics(track, ext = '.lrc') {
     const key = (s) => String(s || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
     const dir = path.join(__dirname, 'my-lyrics');
     try {
@@ -201,15 +199,11 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('lyrics', async (e, track) => {
     // 사람이 맞춘 LRCLIB 가사가 먼저, 없으면 my-lyrics
-    const lrc = myLyrics(track, '.lrc'), text = myLyrics(track, '.txt');
+    const lrc = myLyrics(track);
     try { const found = await fetchLyrics(track);
-      return { ok: true, lrc: found.synced || lrc, plain: text || found.plain, mine: !found.synced && !!text }; } catch (err) {
-      return lrc || text ? { ok: true, lrc, plain: text, mine: !!text } : { ok: false, message: err.message };
+      return { ok: true, lrc: found.synced || lrc }; } catch (err) {
+      return lrc ? { ok: true, lrc } : { ok: false, message: err.message };
     }
-  });
-  ipcMain.handle('transcribe', async (e, buffer, offset, duration, text) => {
-    if (!whisper.ready()) return { ok: false, message: '음성 인식이 설치돼 있지 않아' };
-    try { return { ok: true, lrc: await whisper.transcribe(buffer, offset, duration, text) }; } catch (err) { return { ok: false, message: err.message }; }
   });
   ipcMain.handle('fullscreen', () => win.setFullScreen(!win.isFullScreen()));
   ipcMain.handle('wallpaper', () => setTimeout(() => setWallpaper(true), 100));

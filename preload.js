@@ -10,7 +10,6 @@ contextBridge.exposeInMainWorld('bridge', {
   play: (uri) => ipcRenderer.invoke('play', uri),
   lyrics: (track) => ipcRenderer.invoke('lyrics', track),
   fullscreen: () => ipcRenderer.invoke('fullscreen'),
-  transcribe: (buffer, offset, duration, text) => ipcRenderer.invoke('transcribe', buffer, offset, duration, text),
   wallpaper: () => ipcRenderer.invoke('wallpaper'),
   onCommand: (fn) => ipcRenderer.on('cmd', (e, cmd) => fn(cmd)),
 });

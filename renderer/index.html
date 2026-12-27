@@ -34,8 +34,6 @@
 
 <aside id="settings">
   <div class="head"><h2>설정</h2><button id="setClose" title="닫기 (Esc)" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3.8 2.7 8 6.9l4.2-4.2 1.1 1.1L9.1 8l4.2 4.2-1.1 1.1L8 9.1l-4.2 4.2-1.1-1.1L6.9 8 2.7 3.8z"/></svg></button></div>
-  <button id="makeBtn">이 곡 가사 자동으로 만들기</button>
-  <label>없는 곡은 자동 생성 <input type="checkbox" id="autoLyrics"></label>
   <button id="editBtn">가사 직접 넣기</button>
   <label>프레임 <select id="fps"><option value="144">144 (모니터에 맞춤)</option><option value="60">60</option><option value="30">30 (가벼움)</option></select></label>
   <button id="wallBtn">배경화면 모드로 바꾸기</button>
@@ -66,7 +64,7 @@
 
 <aside id="editor">
   <h2>가사 직접 넣기</h2>
-  <p class="hint">지금 곡에만 저장돼. 가사만 붙여넣고 저장하면 곡을 들으면서 시간을 자동으로 맞춰. 직접 찍어도 돼.</p>
+  <p class="hint">지금 곡에만 저장돼. 시간이 든 가사(LRC)는 바로 저장되고, 글만 있으면 노래에 맞춰 찍어.</p>
   <textarea id="lrcText" spellcheck="false" placeholder="한 줄에 한 소절씩"></textarea>
   <label>단어마다 찍기 <input type="checkbox" id="perWord"></label>
   <div class="row"><button id="tapBtn">노래에 맞춰 찍기</button><button id="saveBtn">저장</button></div>
@@ -82,7 +80,6 @@
 <script src="figures.js"></script>
 <script src="webfx.js"></script>
 <script src="app.js"></script>
-<script src="auto-lyrics.js"></script>
 <script src="library.js"></script>
 </body>
 </html>
