@@ -1,0 +1,12 @@
+# 용량이 커서 뺌: 전자(electron) 실행 파일, 음성 인식 모델
+runtime/
+whisper/
+# 개인 가사(저작권), 백업, 영상·견본 그림
+my-lyrics/
+backup-before-optimize/
+prototypes/
+*.mp4
+*-samples.png
+# 로그인 정보·기록
+spotify.bin
+*.log

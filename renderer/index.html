@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://i.scdn.co https://mosaic.scdn.co https://*.spotifycdn.com; style-src 'self' 'unsafe-inline'">
+<title>Constellation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="drag"></div>
+
+<div id="clock"><div id="date"></div><div id="time"></div></div>
+
+<main id="player">
+  <canvas id="art" width="640" height="640"></canvas>
+  <div id="meta"><div id="title"></div><div id="artist"></div></div>
+</main>
+
+<nav id="controls">
+  <div class="row main">
+    <button data-act="prev" title="이전 곡"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM14 3v10L6 8z"/></svg></button>
+    <button data-act="toggle" id="playBtn" title="재생/일시정지 (Space)"></button>
+    <button data-act="next" title="다음 곡"><svg viewBox="0 0 16 16"><path d="M11 3h2v10h-2zM2 3l8 5-8 5z"/></svg></button>
+  </div>
+  <div class="bar"><span id="tNow">0:00</span><div id="seek"><i></i></div><span id="tEnd">0:00</span></div>
+</nav>
+<nav id="tools">
+    <button id="libBtn" title="A">보관함</button>
+    <button id="viewBtn" title="L">가사</button>
+    <button id="setBtn" title="S">설정</button>
+    <button id="fsBtn" title="F">전체 화면</button>
+</nav>
+
+<aside id="settings">
+  <div class="head"><h2>설정</h2><button id="setClose" title="닫기 (Esc)" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3.8 2.7 8 6.9l4.2-4.2 1.1 1.1L9.1 8l4.2 4.2-1.1 1.1L8 9.1l-4.2 4.2-1.1-1.1L6.9 8 2.7 3.8z"/></svg></button></div>
+  <button id="makeBtn">이 곡 가사 자동으로 만들기</button>
+  <label>없는 곡은 자동 생성 <input type="checkbox" id="autoLyrics"></label>
+  <button id="editBtn">가사 직접 넣기</button>
+  <label>프레임 <select id="fps"><option value="144">144 (모니터에 맞춤)</option><option value="60">60</option><option value="30">30 (가벼움)</option></select></label>
+  <button id="wallBtn">배경화면 모드로 바꾸기</button>
+  <p class="hint">바탕화면 아이콘 뒤에 깔려. 끄려면 작업 표시줄 오른쪽 트레이의 마름모 아이콘을 눌러.</p>
+  <label>색 <span><input type="checkbox" id="autoColor"> 앨범 색 자동</span></label>
+  <label>직접 고른 색 <input type="color" id="accent"></label>
+  <label>글리치 세기 <input type="range" id="glitch" min="0" max="1" step="0.05"></label>
+  <label>글자 크기 <input type="range" id="size" min="0.6" max="1.6" step="0.05"></label>
+  <label>이 곡 배경 <select id="mood"><option value="auto">자동</option><option value="none">기본</option><option value="snow">눈</option><option value="rain">비</option><option value="water">물속</option><option value="dark">어둡게</option><option value="blossom">벚꽃</option><option value="leaves">낙엽</option><option value="summer">여름 햇살</option><option value="dawn">새벽</option><option value="neon">네온 불빛</option><option value="fire">불씨</option><option value="fog">안개</option><option value="space">유성</option></select></label>
+  <label>가사 시간 보정 <input type="range" id="offset" min="-2" max="2" step="0.1"><output id="offsetOut"></output></label>
+  <label>소리에 반응 <input type="checkbox" id="react"></label>
+  <hr>
+  <div id="account">
+    <label class="col">Spotify Client ID <input type="text" id="clientId" spellcheck="false" autocomplete="off"></label>
+    <p class="hint">Redirect URI: <code id="redirect">-</code></p>
+    <div class="row"><button id="loginBtn">연결</button><button id="logoutBtn">연결 끊기</button></div>
+  </div>
+</aside>
+
+<aside id="library">
+  <div class="head"><h2>보관함</h2><button id="libClose" title="닫기 (Esc)" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3.8 2.7 8 6.9l4.2-4.2 1.1 1.1L9.1 8l4.2 4.2-1.1 1.1L8 9.1l-4.2 4.2-1.1-1.1L6.9 8 2.7 3.8z"/></svg></button></div>
+  <input type="text" id="libSearch" placeholder="앨범 검색 후 Enter" spellcheck="false" autocomplete="off">
+  <div class="tabs"><button data-lib="recent">최근</button><button data-lib="albums">앨범</button><button data-lib="playlists">플레이리스트</button></div>
+  <p class="hint" id="libNote"></p>
+  <button id="libLogin" hidden>스포티파이 다시 연결</button>
+  <div id="libList"></div>
+</aside>
+
+<aside id="editor">
+  <h2>가사 직접 넣기</h2>
+  <p class="hint">지금 곡에만 저장돼. 가사만 붙여넣고 저장하면 곡을 들으면서 시간을 자동으로 맞춰. 직접 찍어도 돼.</p>
+  <textarea id="lrcText" spellcheck="false" placeholder="한 줄에 한 소절씩"></textarea>
+  <label>단어마다 찍기 <input type="checkbox" id="perWord"></label>
+  <div class="row"><button id="tapBtn">노래에 맞춰 찍기</button><button id="saveBtn">저장</button></div>
+  <div class="row"><button id="removeBtn">직접 넣은 가사 삭제</button><button id="closeBtn">닫기</button></div>
+</aside>
+<div id="tap"><div id="tapLine"></div><div id="tapHelp">Enter 찍기 · Backspace 하나 취소 · Esc 그만두기</div></div>
+
+<div id="notice"></div>
+<script src="lyric-time.js"></script>
+<script src="scenes.js"></script>
+<script src="mood.js"></script>
+<script src="swaps.js"></script>
+<script src="figures.js"></script>
+<script src="webfx.js"></script>
+<script src="app.js"></script>
+<script src="auto-lyrics.js"></script>
+<script src="library.js"></script>
+</body>
+</html>

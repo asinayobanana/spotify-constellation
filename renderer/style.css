@@ -1,0 +1,103 @@
+@font-face { font-family: "Pretendard"; src: url("fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0c; color: #f2f0ec;
+  font-family: "Pretendard", "Malgun Gothic", sans-serif; user-select: none; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+#drag { position: fixed; top: 0; left: 0; right: 140px; height: 32px; -webkit-app-region: drag; }
+
+#clock { position: fixed; top: 4vh; left: 0; right: 0; text-align: center; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+#date { font-size: 1.6vh; font-weight: 500; opacity: .55; }
+#time { font-size: 4.6vh; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+body.lyrics #clock { opacity: .9; }
+
+#player { position: fixed; left: 50%; top: 54%; width: 32vh; height: 32vh; transform: translate(-50%, -50%); text-align: center; }
+#art { width: 100%; height: 100%; display: block; box-shadow: 0 2vh 6vh rgba(0, 0, 0, .7); }
+#meta { position: absolute; top: calc(100% + 2.4vh); left: -30vh; right: -30vh; transition: opacity .6s ease; }
+#title { font-size: 2.4vh; font-weight: 600; }
+#artist { margin-top: .5vh; font-size: 1.7vh; opacity: .55; }
+body.lyrics #meta { opacity: 0; }
+
+#controls { position: fixed; left: 50%; bottom: 1.6vh; transform: translateX(-50%); width: min(400px, 92vw); padding: 6px 14px 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; background: #111113; border: 1px solid #ffffff17; border-radius: 3px;
+  transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
+/* 재생 바도 평소엔 숨기고, 마우스를 가까이 가져가면 나타난다 (::before 가 감지 범위를 넓힌다) */
+#controls { opacity: 0; }
+#controls::before { content: ''; position: absolute; inset: -34px -60px -16px; z-index: -1; }
+#controls:hover, #controls:active, #controls:has(:focus-visible) { opacity: 1; }
+/* 오른쪽 위 버튼은 평소엔 숨기고, 마우스를 그 근처로 가져가면 나타난다 */
+#tools { position: fixed; top: 32px; right: 0; display: flex; gap: 4px; padding: 10px 14px 36px 60px; opacity: 0; transition: opacity .3s ease; }
+#tools:hover, #tools:focus-within { opacity: 1; }
+#tools button { background: #111113e6; border: 1px solid #ffffff1f; }
+#tools button:hover { background: #2a2a2e; border-color: #ffffff52; }
+.head { display: flex; align-items: center; justify-content: space-between; }
+aside .head button { border: 0; min-width: 32px; width: 32px; height: 32px; padding: 0; opacity: .7; }
+aside .head button:hover { opacity: 1; }
+aside .head svg { width: 14px; height: 14px; }
+body.idle #tools { opacity: 0; pointer-events: none; }
+body.idle #controls { opacity: 0; pointer-events: none; transform: translate(-50%, 12px); }
+body.idle { cursor: none; }
+.bar { display: flex; align-items: center; gap: 12px; width: 100%; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: #f2f0ecb0; }
+.bar span { min-width: 34px; text-align: center; }
+/* 보이는 막대는 4px, 눌리는 영역은 24px */
+#seek { flex: 1; height: 24px; cursor: pointer; position: relative; }
+#seek::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 4px; background: #ffffff24; }
+#seek i { display: block; position: absolute; left: 0; top: 10px; height: 4px; width: 0; background: #f2f0ec; }
+#seek i::after { content: ""; position: absolute; right: -5px; top: -4px; width: 10px; height: 12px; background: #f2f0ec; transform: scale(0); transition: transform .15s ease; }
+#seek:hover i::after { transform: scale(1); }
+.row { display: flex; gap: 10px; justify-content: center; align-items: center; }
+button { font: inherit; font-size: 13px; font-weight: 600; color: inherit; background: transparent; border: 0;
+  border-radius: 2px; min-width: 40px; height: 36px; padding: 0 14px; cursor: pointer;
+  transition: background .18s ease, color .18s ease, transform .12s ease, opacity .18s ease; }
+button:hover { background: #ffffff17; }
+button:active { transform: scale(.92); background: #ffffff2b; }
+button svg { width: 18px; height: 18px; fill: currentColor; vertical-align: -3px; }
+.row.main button { width: 48px; height: 38px; padding: 0; }
+.row.main #playBtn { width: 56px; background: #f2f0ec; color: #0b0b0c; }
+.row.main #playBtn:hover { background: #fff; }
+#tools button { color: #f2f0ecb8; }
+#tools button:hover { color: #f2f0ec; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 1px solid #f2f0ec; outline-offset: 2px; }
+/* 설정·편집 창의 버튼은 눌러야 할 것이 보이게 테두리를 둔다 */
+aside button { border: 1px solid #ffffff2e; }
+
+#settings, #editor { z-index: 2; position: fixed; top: 44px; bottom: 0; width: 320px; overflow: auto; padding: 20px; background: #101012;
+  display: flex; flex-direction: column; gap: 14px; font-size: 13px; visibility: hidden;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility .35s; }
+#settings { right: 0; border-left: 1px solid #ffffff1c; transform: translateX(100%); }
+#editor { left: 0; border-right: 1px solid #ffffff1c; transform: translateX(-100%); }
+#settings.open, #editor.open { transform: none; visibility: visible; }
+/* 보관함: 왼쪽에서 나온다 */
+#library { z-index: 2; position: fixed; top: 44px; bottom: 0; left: 0; width: 320px; padding: 20px 16px; background: #101012; border-right: 1px solid #ffffff1c;
+  display: flex; flex-direction: column; gap: 12px; font-size: 13px; visibility: hidden; transform: translateX(-100%);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility .35s; }
+#library.open { transform: none; visibility: visible; }
+#library > * { flex: none; }
+#libNote:empty, #libLogin[hidden] { display: none; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { flex: auto; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.tabs button.on { background: #f2f0ec; color: #0b0b0c; }
+#library > #libList { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+#libList button { display: flex; flex: none; align-items: center; gap: 10px; width: 100%; height: auto; padding: 6px; border: 0; text-align: left; }
+#libList button:hover { background: #ffffff12; }
+#libList img, #libList i { width: 44px; height: 44px; flex: none; object-fit: cover; background: #ffffff10; }
+#libList span { min-width: 0; }
+#libList b, #libList small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#libList small { opacity: .55; font-size: 11px; }
+h2 { font-size: 14px; font-weight: 700; }
+label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+label.col, #account { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+input[type=range] { flex: 1; max-width: 150px; accent-color: #f2f0ec; }
+input[type=checkbox] { accent-color: #f2f0ec; }
+input[type=text], textarea { font: 12px/1.6 "Pretendard", sans-serif; color: inherit; background: #ffffff0a; border: 1px solid #ffffff22; border-radius: 2px; padding: 8px; }
+textarea { flex: 1; min-height: 220px; resize: none; user-select: text; white-space: pre; }
+.hint { font-size: 11px; line-height: 1.6; opacity: .6; word-break: keep-all; user-select: text; }
+hr { border: 0; border-top: 1px solid #ffffff1a; }
+
+#tap { position: fixed; left: 0; right: 0; bottom: 12vh; text-align: center; display: none; }
+#tap.on { display: block; }
+#tapLine { font-size: 4vh; font-weight: 700; }
+#tapHelp { margin-top: 10px; font-size: 12px; opacity: .6; }
+
+#notice { position: fixed; left: 4vw; bottom: 3vh; font-size: 12px; opacity: .5; max-width: 30vw; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+select { font: inherit; color: inherit; background: #101012; border: 1px solid #ffffff2e; border-radius: 2px; padding: 4px 8px; }

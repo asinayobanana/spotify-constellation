@@ -1,0 +1,7 @@
+{
+  "name": "spotify-constellation",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "description": "Spotify constellation lyrics for Windows"
+}
